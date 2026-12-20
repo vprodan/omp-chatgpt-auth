@@ -85,6 +85,7 @@ test('automatic disable and login replacement are distinct from explicit logout'
   const profile = await mkdtemp(join(tmpdir(), 'omp-logout-'));
   const auth = await AuthStorage.create(join(profile, 'agent.db'));
   const network = spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+  const backoff = spyOn(Bun, 'sleep').mockResolvedValue(undefined);
   const notices: string[] = [];
   const watch = () => watchLogout(auth, message => notices.push(message));
   try {
@@ -115,8 +116,10 @@ test('automatic disable and login replacement are distinct from explicit logout'
     await stopRestored();
     expect(auth.credentials.has(provider)).toBeFalse();
     expect(network).toHaveBeenCalledTimes(3);
+    expect(backoff.mock.calls).toEqual([[250], [1000]]);
     expect(notices[0]).toContain('unconfirmed');
   } finally {
+    backoff.mockRestore();
     network.mockRestore();
     auth.close();
     await rm(profile, { recursive: true });
