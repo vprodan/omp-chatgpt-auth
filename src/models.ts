@@ -25,7 +25,7 @@ export function parseModels(data: unknown): ProviderModelConfig[] {
     const name = typeof row.display_name === 'string' && row.display_name.trim() || row.slug;
     const contextWindow = tokenLimit(row.context_window, known?.contextWindow ?? defaultContext);
     models.push({
-      id: row.slug, name: `${name} (ChatGPT)`, input, contextWindow, preferWebsockets: false,
+      id: row.slug, name, input, contextWindow, preferWebsockets: false,
       reasoning: Array.isArray(row.supported_reasoning_levels) ? row.supported_reasoning_levels.length > 0 : known?.reasoning,
       maxTokens: Math.min(contextWindow, tokenLimit(row.max_output_tokens, known?.maxTokens ?? defaultOutput)),
       cost: known?.cost ?? { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },

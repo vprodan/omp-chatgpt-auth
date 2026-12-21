@@ -108,7 +108,7 @@ test('loopback login, native OMP persistence and rotation, stateless Responses a
     const models = await discoverModels(await auth.keys.peek(provider));
     expect(models.map(m => m.id)).toEqual(['gpt-6.2-sol', 'test-model']);
     expect(models[0].input).toContain('image');
-    expect(models[1]).toMatchObject({ name: 'Test (ChatGPT)', contextWindow: 50000, maxTokens: 1234 });
+    expect(models[1]).toMatchObject({ name: 'Test', contextWindow: 50000, maxTokens: 1234 });
     const selected = buildModel<Api>({ ...models[0], api: 'omp-chatgpt-direct', provider: 'openai-chatgpt', baseUrl: resource });
     const result = await responses(selected, { messages: [{ role: 'user', content: 'hi', timestamp: 1 }] }, {
       apiKey: async () => auth.keys.get(provider), onPayload: body => ({ ...body as object, store: true, temperature: 1, previous_response_id: 'old' }),
